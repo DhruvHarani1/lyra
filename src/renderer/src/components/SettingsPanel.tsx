@@ -1090,6 +1090,9 @@ export function SettingsPanel() {
         <Row label={t('Control system volume')} hint={t('Windows source. Loads a helper that some antivirus tools flag')}>
           <Toggle label={t('Control system volume')} checked={s.systemVolume} onChange={up('systemVolume')} />
         </Row>
+        <Row label={t('Follow other players')} hint={t('Windows source. Follows the current media session, including Apple Music and supported browsers.')}>
+          <Toggle label={t('Follow other players')} checked={s.followAnyPlayer} onChange={up('followAnyPlayer')} />
+        </Row>
         <ShortcutEditor />
         <More label="All keys inside Lyra">
         <dl className="keys">
