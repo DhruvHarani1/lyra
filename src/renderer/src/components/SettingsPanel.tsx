@@ -16,7 +16,7 @@ import { VIBES } from '@shared/vibes'
 import { useUi } from '@/store/ui'
 import { CarModeRow } from '@/components/CarMode'
 import { setLanguage, useTranslation, type Language } from '@/i18n'
-import { changedFromDefault } from '@shared/settingsIo'
+import { changedForAvailableTabs } from '@shared/settingsIo'
 import { BackupSection, ChangedList } from './SettingsExtras'
 import { SETTINGS_OPEN_EVENT, type SettingsTarget } from '@/settingsLink'
 
@@ -706,7 +706,8 @@ export function SettingsPanel() {
   })
   const [changedView, setChangedView] = useState(false)
   const [noMatch, setNoMatch] = useState(false)
-  const changedCount = changedFromDefault(s).length
+  const changedSettings = changedForAvailableTabs(s, tabs.map(({ id }) => id))
+  const changedCount = changedSettings.length
   const searching = !android && q.trim().length > 0
   const show = (id: string): boolean => !changedView && (searching || tab === id)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -753,7 +754,7 @@ export function SettingsPanel() {
     status?.state === 'demo'
       ? 'Demo mode'
       : status?.state === 'local'
-        ? 'Spotify desktop app'
+        ? t(s.followAnyPlayer ? 'Current Windows media player' : 'Spotify desktop app')
         : status?.state === 'connected'
         ? `${status.userName ?? 'Connected'}${status.product ? ` · ${status.product}` : ''}`
         : status?.state === 'offline'
@@ -844,7 +845,7 @@ export function SettingsPanel() {
       </nav>
 
       <div id="settings-panel" ref={panelRef} role="tabpanel" aria-labelledby={`settings-tab-${tab}`} tabIndex={0}>
-      {changedView && <ChangedList onShow={(id) => setTab(tabs.some((x) => x.id === id) ? id : tabs[0]!.id)} />}
+      {changedView && <ChangedList items={changedSettings} onShow={setTab} />}
       {/* announced to screen readers: the page stays quiet when a search finds nothing otherwise */}
       <p className="hint" role="status" aria-live="polite" hidden={!noMatch}>
         {noMatch ? `No settings match “${q.trim()}”. Try another word, or clear the search.` : ''}
@@ -1022,7 +1023,9 @@ export function SettingsPanel() {
           label="Status"
           hint={
             status?.state === 'local'
-              ? 'Reads the Spotify app via Windows media controls. No queue; likes are saved locally.'
+              ? s.followAnyPlayer
+                ? t('Follows the current Windows media session via media controls. No queue; likes are saved locally.')
+                : t('Reads the Spotify app via Windows media controls. No queue; likes are saved locally.')
               : status?.controlsLimited
                 ? 'Free accounts can’t be remote-controlled — display only'
                 : undefined
@@ -1089,6 +1092,9 @@ export function SettingsPanel() {
         <More label="Advanced">
         <Row label={t('Control system volume')} hint={t('Windows source. Loads a helper that some antivirus tools flag')}>
           <Toggle label={t('Control system volume')} checked={s.systemVolume} onChange={up('systemVolume')} />
+        </Row>
+        <Row label={t('Follow other players')} hint={t('Windows source. Follows the current media session, including Apple Music and supported browsers.')}>
+          <Toggle label={t('Follow other players')} checked={s.followAnyPlayer} onChange={up('followAnyPlayer')} />
         </Row>
         <ShortcutEditor />
         <More label="All keys inside Lyra">
