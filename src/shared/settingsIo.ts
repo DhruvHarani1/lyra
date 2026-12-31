@@ -76,6 +76,7 @@ export const SETTING_LABELS: Partial<Record<keyof Settings, { label: string; tab
   globalShortcuts: { label: 'Global shortcuts', tab: 'general' },
   shortcuts: { label: 'Your own global shortcuts', tab: 'general' },
   systemVolume: { label: 'Control system volume', tab: 'general' },
+  followAnyPlayer: { label: 'Follow other players', tab: 'general' },
   connectEnabled: { label: 'Devices', tab: 'share' },
   keepScreenOn: { label: 'Keep screen on while playing', tab: 'phone' },
   keepRunning: { label: 'Keep Lyra running', tab: 'phone' },
@@ -117,4 +118,11 @@ export function changedFromDefault(s: Settings): ChangedSetting[] {
     if (!same(s[k], DEFAULT_SETTINGS[k])) out.push({ key: k, ...SETTING_LABELS[k]!, value: show(k, s[k]) })
   }
   return out
+}
+
+
+/** Keep the Changed list navigable on platforms that expose a different set of settings tabs. */
+export function changedForAvailableTabs(s: Settings, availableTabs: readonly string[]): ChangedSetting[] {
+  const available = new Set(availableTabs)
+  return changedFromDefault(s).filter((item) => available.has(item.tab))
 }
